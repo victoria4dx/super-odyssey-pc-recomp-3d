@@ -14168,8 +14168,9 @@ void vk_present_view_fmt(VkCommandBuffer cb, VkFormat fmt, VkImageView src, floa
 // keeps its finished picture - post-processed, the HUD layer over it, cropped and flipped as the window would show it
 // (vk_stereo_keep_left; no window present for it) - and the right eye's draws both into the window
 // (vk_present_draw_eyes): side by side (each squeezed into half the width: 3D TVs, projectors, VR viewers), over / under
-// (half the height each), or for a LeiaSR display the flat picture into the window and both, at full size, into the
-// weaver's shared texture (leiasr.c). A flat draw (eye 2: a scene without extra draws, a load) goes to both halves.
+// (half the height each), or for a LeiaSR display both, at full size, into the weaver's picture (leiasr.c:
+// Windows, the window keeps the flat picture under the weaver's; leiasr_linux.c: woven into the window).
+// A flat draw (eye 2: a scene without extra draws, a load) goes to both halves.
 // ODYSSEY_LOG_STEREO=1: every 600 window frames, how many were pairs.
 static int g_stereo_eye = 2;
 // (the render thread, at the head of each draw's lists; the copies of guest memory that draws of one submission share
@@ -14184,9 +14185,6 @@ int vk_stereo_eye(void) { return g_stereo_eye; }
 // The 3D mode in effect for the window (STEREO_*, 0: off)
 int vk_stereo_mode(void) {
     int m = g_settings.stereo_mode;
-#ifndef _WIN32
-    if (m == STEREO_LEIASR) m = STEREO_SBS;  // (the Leia SR runtime is Windows only: its pictures side by side)
-#endif
     return m > STEREO_OFF && m < STEREO_COUNT ? m : STEREO_OFF;
 }
 // The window itself shows two pictures (the menu and overlays go into both halves: device.c overlay_draw)
@@ -14233,6 +14231,7 @@ void vk_stereo_keep_left(TexBackend *b, const float v[4], const float pv[8]) {
     static const float black4[4] = {0, 0, 0, 1};
     dq_sync();
     vk_begin_color_pass(cb, fmt, post_view(d), VK_IMAGE_LAYOUT_GENERAL, (VkExtent2D){w, h}, VK_ATTACHMENT_LOAD_OP_CLEAR, black4);
+    vkCmdSetScissor(cb, 0, 1, &(VkRect2D){{0, 0}, {w, h}});  // (a new command buffer has none, an old one the last pass's)
     int out = g_present_out;
     g_present_out = 2;  // (as it is: the Colour settings apply when it reaches the window)
     present_view_fmt(cb, fmt, src, 0, 0, (float)w, (float)h, pv);
@@ -14275,15 +14274,15 @@ void vk_present_draw_eyes(VkCommandBuffer cb, TexBackend *b, float vx, float vy,
     }
     g_stereo_left_valid = false;  // (used once)
     float W = (float)g_vk.sc_extent.width, H = (float)g_vk.sc_extent.height;
-#ifdef _WIN32
     if (mode == STEREO_LEIASR) {
-        extern void vk_leiasr_compose(VkCommandBuffer cb, VkImageView left, const float lpv[8], VkImageView right, const float rpv[8],
+        extern bool vk_leiasr_compose(VkCommandBuffer cb, VkImageView left, const float lpv[8], VkImageView right, const float rpv[8],
                                       float vx, float vy, float vw, float vh);
-        vk_leiasr_compose(cb, left, lpv, right, pv, vx, vy, vw, vh);
-        if (!g_present_hidden) present_view(cb, right, vx, vy, vw, vh, pv);  // (the window under the weaver's: the flat picture)
+        dq_sync();
+        // (Linux: woven into the window. Windows: shown by a window over this one, which keeps the flat picture)
+        if (!vk_leiasr_compose(cb, left, lpv, right, pv, vx, vy, vw, vh) && !g_present_hidden)
+            present_view(cb, right, vx, vy, vw, vh, pv);
         return;
     }
-#endif
     if (g_present_hidden) return;
     if (mode == STEREO_SBS) {
         present_view(cb, left, vx * 0.5f, vy, vw * 0.5f, vh, lpv);
