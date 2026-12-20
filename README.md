@@ -19,6 +19,14 @@ and the Steam Deck - and an experimental Apple Silicon macOS build - built by st
 of the game. No emulator runs while you play: the game's code is compiled into a native program and its Switch services
 and NVN graphics are reimplemented on Vulkan.
 
+> [!NOTE]
+> **This is a fork with stereoscopic 3D** of
+> [Simon3Sarkis/super-odyssey-pc-recomp](https://github.com/Simon3Sarkis/super-odyssey-pc-recomp), where releases,
+> issues and the project itself live. It adds side by side, over / under and LeiaSR (Acer SpatialLabs, Samsung Odyssey
+> 3D) output ([docs/STEREO-3D.md](docs/STEREO-3D.md)) and AVX-512 paths for the render thread
+> ([docs/OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md), section 8). The 3D mode was played in several kingdoms on a Samsung
+> Odyssey 3D; a complete playthrough in 3D is still to come. The game's screenshots are left out of this fork.
+
 > [!IMPORTANT]
 > **Bring your own game.** Nothing from Nintendo ships here - no game files, code, assets or fonts. You need the
 > extracted **`exefs`** and **`romfs`** folders of your own copy of Super Mario Odyssey (1.0.0, or 1.4.1 with the
@@ -65,14 +73,6 @@ and NVN graphics are reimplemented on Vulkan.
 - **Extras**: built-in updates, RomFS mods, optional [SMOO-Plus](docs/smoo-plus.md) online multiplayer (1.0.0, off by
   default), 5.1 surround, performance overlay, Discord activity (off), readable crash reports with matching signatures,
   Action Guide in your browser, Brazilian Portuguese translation installer and RecompLauncher support.
-
-<p align="center">
-  <a href="docs/media/shot-1-metro-street.jpg"><img src="docs/media/shot-1-metro-street.jpg" alt="Metro Kingdom at 4K" width="24%"></a>
-  <a href="docs/media/shot-2-cap-moon.jpg"><img src="docs/media/shot-2-cap-moon.jpg" alt="Cap Kingdom at 4K" width="24%"></a>
-  <a href="docs/media/shot-4-sand-town.jpg"><img src="docs/media/shot-4-sand-town.jpg" alt="Sand Kingdom at 4K" width="24%"></a>
-  <a href="docs/media/shot-5-wooded-forest.jpg"><img src="docs/media/shot-5-wooded-forest.jpg" alt="Wooded Kingdom at 4K" width="24%"></a>
-</p>
-<p align="center"><sub>Captured in Super Odyssey PC Recomp at 3840 x 2160. More in <a href="docs/media">docs/media</a>.</sub></p>
 
 ## How it works
 

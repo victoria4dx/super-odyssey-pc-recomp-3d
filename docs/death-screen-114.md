@@ -47,7 +47,7 @@ the 16:10 placement): one new function before `draw()`, one call in `draw_` and 
 Scripted run on the test data (1.4.1, save-complete): warp to CityWorldHomeStage, walk off the roof behind the
 Odyssey from frame 3600 (stick down + jumps), window shots every 4 frames. RTX 4090, window 1280x720, resolution 2x.
 
-![before and after](media/death-screen-114-before-after.jpg)
+(The before / after screenshots are in the original repository.)
 
 Top row: the 0.5.4 code (this branch before the fix), DLSS native AA: the scene is back from frame 4106 to 4142.
 Bottom row: with the fix, same settings: black until the coin count.
